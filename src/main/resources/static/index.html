@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BACE 管理后台</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            DEFAULT: 'rgb(var(--primary) / <alpha-value>)',
+                            50: '#dfedfd', 100: '#b3d4fa', 200: '#86bbf7', 300: '#59a1f4', 400: '#2d88f1',
+                            500: '#006fee', 600: '#005cc4', 700: '#00489b', 800: '#003571', 900: '#002147',
+                            foreground: '#ffffff'
+                        },
+                        secondary: {
+                            DEFAULT: 'rgb(var(--secondary) / <alpha-value>)',
+                            foreground: '#ffffff'
+                        },
+                        success: { DEFAULT: '#17C964', foreground: '#000' },
+                        warning: { DEFAULT: '#F5A524', foreground: '#000' },
+                        danger: { DEFAULT: '#F31260', foreground: '#000' },
+                        
+                        // Semantic Colors using CSS Variables
+                        background: 'rgb(var(--background) / <alpha-value>)',
+                        content1: {
+                            DEFAULT: 'rgb(var(--content1) / <alpha-value>)',
+                            foreground: 'rgb(var(--text-main) / <alpha-value>)'
+                        },
+                        content2: 'rgb(var(--content2) / <alpha-value>)',
+                        content3: 'rgb(var(--content3) / <alpha-value>)',
+                        content4: {
+                            DEFAULT: 'rgb(var(--text-secondary) / <alpha-value>)',
+                            foreground: 'rgb(var(--text-secondary) / <alpha-value>)'
+                        }
+                    },
+                    backgroundImage: {
+                        'noise': "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNmZmYiLz48cmVjdCB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjY2NjIi8+PC9zdmc+')",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            /* Light Theme - Adjusted to off-white for better card contrast */
+            --primary: 0 111 238; /* #006FEE */
+            --secondary: 120 40 200; /* #7828C8 */
+            
+            --background: 242 244 247; /* #F2F4F7 - Light Cool Gray */
+            
+            --content1: 255 255 255; /* #FFFFFF */
+            --content2: 244 244 245; /* #F4F4F5 */
+            --content3: 228 228 231; /* #E4E4E7 */
+            
+            --text-main: 9 9 11; /* #09090B */
+            --text-secondary: 113 113 122; /* #71717A */
+        }
+
+        .dark {
+            /* Dark Theme */
+            --background: 10 10 11; /* #0A0A0B */
+            
+            --content1: 24 24 27; /* #18181B */
+            --content2: 39 39 42; /* #27272A */
+            --content3: 63 63 70; /* #3F3F46 */
+            
+            --text-main: 244 244 245; /* #F4F4F5 */
+            --text-secondary: 161 161 170; /* #A1A1AA */
+        }
+
+        body {
+            /* Custom Scrollbar */
+            scrollbar-width: thin;
+            scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.5);
+            border-radius: 20px;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+        }
+        .dark .glass-panel {
+            background: rgba(24, 24, 27, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Global select styling to match BACE UI */
+        .bace-select {
+            background-color: rgb(var(--content2) / 0.6);
+            color: rgb(var(--text-main));
+            border: 1px solid rgb(var(--content3) / 0.8);
+            border-radius: 0.75rem;
+            padding: 0.65rem 2.5rem 0.65rem 1rem;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image:
+                linear-gradient(45deg, transparent 50%, rgba(120, 120, 120, 0.8) 50%),
+                linear-gradient(135deg, rgba(120, 120, 120, 0.8) 50%, transparent 50%),
+                linear-gradient(to right, transparent, transparent);
+            background-position:
+                calc(100% - 18px) calc(50% - 3px),
+                calc(100% - 12px) calc(50% - 3px),
+                calc(100% - 2.2rem) 50%;
+            background-size: 6px 6px, 6px 6px, 1px 1.5rem;
+            background-repeat: no-repeat;
+        }
+        .bace-select:focus {
+            outline: none;
+            border-color: rgb(var(--primary) / 0.7);
+            box-shadow: 0 0 0 3px rgb(var(--primary) / 0.15);
+            background-color: rgb(var(--content2) / 0.75);
+        }
+        .bace-select option {
+            background-color: rgb(var(--content1));
+            color: rgb(var(--text-main));
+        }
+        .bace-select option:hover,
+        .bace-select option:checked {
+            background-color: rgb(var(--content2));
+            color: rgb(var(--text-main));
+        }
+        .dark .bace-select {
+            background-color: rgb(var(--content2) / 0.5);
+            border-color: rgb(var(--content3) / 0.6);
+        }
+        .dark .bace-select option {
+            background-color: rgb(var(--content1));
+            color: rgb(var(--text-main));
+        }
+    </style>
+
+<link rel="stylesheet" href="/index.css">
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "recharts": "https://esm.sh/recharts@^3.7.0",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-uTyH8Y8F.js"></script>
+</head>
+<body class="bg-background text-content1-foreground antialiased selection:bg-primary-200 selection:text-primary-900 overflow-hidden transition-colors duration-300">
+    <div id="root"></div>
+</body>
+</html>
