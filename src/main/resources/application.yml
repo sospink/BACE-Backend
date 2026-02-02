@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: backend
+  profiles:
+    active: dev
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+server:
+  port: 8080
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+sa-token:
+  token-name: Authorization
+  timeout: 7200
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+
+app:
+  idempotency:
+    enabled: false
+    ttl-seconds: 60
+  init-data:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.example.backend: INFO
